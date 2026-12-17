@@ -24,3 +24,7 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.block {
+  @apply border-2 border-solid border-cyan-400 bg-amber-900 aspect-square w-32
+}
