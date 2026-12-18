@@ -17,4 +17,4 @@ const firebaseConfig = {
 
 // Initialize Firebase
 export const app = firebase.initializeApp(firebaseConfig);
-export const db = getDatabase()
+export const db = getDatabase(app)
