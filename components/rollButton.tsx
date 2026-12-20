@@ -2,13 +2,10 @@
 
 import { useState } from "react"
 
-let rndmRoll:number
- const Roll = ({players,id}:any) =>{
+ const Roll = ({func,val}:any) =>{
 const [roll,setRoll]=useState(0)
 const [rollstat,setRollstat]=useState(false)
-function handleRollAndTurn(){
 
-}
     return (
         <div className="absolute w-10 flex-row justify-center items-center bottom-5 right-5">
             <button className="bg-amber-500" onClick={()=>{

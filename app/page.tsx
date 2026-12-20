@@ -1,10 +1,9 @@
 "use client"
-import Roll from "@/components/rollButton";
 import Tile from "@/components/tile";
 // Import the functions you need from the SDKs you need
 import { db } from "@/lib/firebaseClient";
 import { getAuth, onAuthStateChanged, signInAnonymously } from "firebase/auth";
-import { onChildAdded, onChildRemoved, onDisconnect, onValue, ref, set, type DatabaseReference } from "firebase/database";
+import { onDisconnect, onValue, ref, set, type DatabaseReference } from "firebase/database";
 import { useEffect, useState } from "react";
 import { adjectives, animals, uniqueNamesGenerator } from "unique-names-generator";
 
@@ -16,29 +15,15 @@ import { adjectives, animals, uniqueNamesGenerator } from "unique-names-generato
 const auth = getAuth();
 let uid: string;
 let playerRef: DatabaseReference;
-let playerElems = {}
-const colours = [
-  "#3A86FF",
-  "#FF006E",
-  "#8338EC",
-  "#FB5607",
-  "#FFBE0B",
-  "#06D6A0",
-  "#118AB2",
-  "#EF476F",
-  "#073B4C",
-  "#9B5DE5",
-  "#00BBF9",
-  "#F15BB5"
-]
 const allPlayerRef  = ref(db, "/players")
 
 export default function Home() {
 
-
- const [id,setId] = useState("")
-  const [players,setPlayers] = useState<any>({})
-
+const [roll,setRoll] = useState(0)
+const [id,setId] = useState("")
+const [players,setPlayers] = useState<any>({})
+const [rollstat,setRollstat]=useState(false)
+ 
   useEffect(()=>{
     const unsusbscribe = onValue(allPlayerRef,(sh)=>{
           setPlayers(sh.val())
@@ -54,54 +39,11 @@ export default function Home() {
     set(playerRef ,{
       id: uid,
       name: `${uniqueNamesGenerator({dictionaries: [adjectives,animals],length:2,separator: " "})}`,
-      color: `${uniqueNamesGenerator({dictionaries: [colours],length: 1})}`,
       turn: 1,
-      position: 4,
+      position: 1,
       health: 100,
       online: true
     });
-
-
-(function runGame() {
-
-  const allturnsRef  = ref(db, "turn")
-
-
-    onChildAdded(allPlayerRef, (sh)=>{
-//every time a player joins
-      //players.push(sh.val())
-      //const addedPlayer = sh.val()
-      // if(addedPlayer.id === uid){
-       
-    //  }
-      //add a component for players ui
-      
-      //render player
-     // playerElems[addedPlayer.id] = characterElems
-    })
-
-
-
-  onChildRemoved(allPlayerRef,(sh)=>{
-//     const removedChild = sh.val().id
-
-//     const seen = new Set();
-
-// for (let i = 0; i < players.length; i++) {
-//   const id = players[i].id;
-//   if (seen.has(id)) {
-//     players.splice(i, 1);
-//     i--; 
-//   } else {
-//     seen.add(id);
-//   }
-// }
-// players.filter((usr: { id: any; }) => usr.id == removedChild)
-    
-
-  })
-
-})()
 
     // ...
   } else {
@@ -131,17 +73,45 @@ export default function Home() {
       </>
     )
   }else{
-          console.log(players[id].color)
+    async function handleRoll(){
+ const response = await fetch('/api/roll', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          playerID: players[id].id,
+          nextMove: roll,
+        }),
+      });
+      const data = await response.json();
+      console.log(JSON.stringify(data))
+
+}
     return(
       <main className="bg-sky-900 flex flex-wrap w-screen h-screen items-center justify-center">
       <div className="absolute top-3 left-3">
        <p>name: {players[id].name}</p>
        <p>health: {players[id].health}</p>
       </div>
-      <Tile players={players} id={id} color={players[id].color}/>
+      <Tile players={players} id={id} />
       
       <div className="absolute bottom-3 right-3">
-        <Roll />
+         <div className="absolute w-10 flex-row justify-center items-center bottom-5 right-5">
+            <button className="bg-amber-500" onClick={()=>{
+                setRoll(Math.floor(Math.random()*6) +1);
+                setRollstat(true)
+                handleRoll()
+              }}>roll dice</button>
+            <p>{roll}</p>
+            <p>{rollstat?
+            <>
+            you rolled
+            {setTimeout(()=>{setRollstat(false)},2000)}
+            </>:<>
+            </>
+            }</p>
+        </div>
       </div>
     </main>
     )
