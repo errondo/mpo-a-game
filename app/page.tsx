@@ -73,7 +73,7 @@ const [rollstat,setRollstat]=useState(false)
       </>
     )
   }else{
-    async function handleRoll(){
+    async function handleRoll(r:number){
  const response = await fetch('/api/roll', {
         method: 'POST',
         headers: {
@@ -81,13 +81,14 @@ const [rollstat,setRollstat]=useState(false)
         },
         body: JSON.stringify({
           playerID: players[id].id,
-          nextMove: roll,
+          nextMove: r,
         }),
       });
       const data = await response.json();
       console.log(JSON.stringify(data))
 
 }
+const rnd = ()=>Math.floor(Math.random()*6) +1
     return(
       <main className="bg-sky-900 flex flex-wrap w-screen h-screen items-center justify-center">
       <div className="absolute top-3 left-3">
@@ -99,9 +100,11 @@ const [rollstat,setRollstat]=useState(false)
       <div className="absolute bottom-3 right-3">
          <div className="absolute w-10 flex-row justify-center items-center bottom-5 right-5">
             <button className="bg-amber-500" onClick={()=>{
-                setRoll(Math.floor(Math.random()*6) +1);
+                let rndm = Math.floor(Math.random()*6) +1
+                setRoll(rndm);
+                console.log(roll)
                 setRollstat(true)
-                handleRoll()
+                handleRoll(rndm)
               }}>roll dice</button>
             <p>{roll}</p>
             <p>{rollstat?
