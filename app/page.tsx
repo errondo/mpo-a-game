@@ -23,10 +23,13 @@ const [roll,setRoll] = useState(0)
 const [id,setId] = useState("")
 const [players,setPlayers] = useState<any>({})
 const [rollstat,setRollstat]=useState(false)
+const [currTurn,setCurrTurn] = useState(0)
  
   useEffect(()=>{
     const unsusbscribe = onValue(allPlayerRef,(sh)=>{
           setPlayers(sh.val())
+          console.log(Object.values(sh.val()))
+          
     })
     onAuthStateChanged(auth, (user) => {
 
@@ -39,7 +42,7 @@ const [rollstat,setRollstat]=useState(false)
     set(playerRef ,{
       id: uid,
       name: `${uniqueNamesGenerator({dictionaries: [adjectives,animals],length:2,separator: " "})}`,
-      turn: 1,
+      isTurn: true,
       position: 1,
       health: 100,
       online: true
@@ -88,7 +91,6 @@ const [rollstat,setRollstat]=useState(false)
       console.log(JSON.stringify(data))
 
 }
-const rnd = ()=>Math.floor(Math.random()*6) +1
     return(
       <main className="bg-sky-900 flex flex-wrap w-screen h-screen items-center justify-center">
       <div className="absolute top-3 left-3">
