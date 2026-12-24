@@ -13,9 +13,10 @@ import { adjectives, animals, uniqueNamesGenerator } from "unique-names-generato
 // Your web app's Firebase configuration
 
 const auth = getAuth();
-let uid: string;
 let playerRef: DatabaseReference;
+let playerTurnRef: DatabaseReference;
 const allPlayerRef  = ref(db, "/players")
+const initTurns = ref(db,"/turn")
 
 export default function Home() {
 
@@ -23,20 +24,25 @@ const [roll,setRoll] = useState(0)
 const [id,setId] = useState("")
 const [players,setPlayers] = useState<any>({})
 const [rollstat,setRollstat]=useState(false)
-const [currTurn,setCurrTurn] = useState(0)
- 
+const [currTurn,setCurrTurn] = useState<any>()
+    
   useEffect(()=>{
+    
     const unsusbscribe = onValue(allPlayerRef,(sh)=>{
           setPlayers(sh.val())
-          console.log(Object.values(sh.val()))
-          
+    })
+    playerTurnRef = ref(db,"turn")
+    set(playerTurnRef,{
+      turn: 0
     })
     onAuthStateChanged(auth, (user) => {
 
+    
 
   if (user) {
     let uid = user.uid
     setId(uid)
+
     playerRef = ref(db, "players/" + uid)
     onDisconnect(playerRef).remove();
     set(playerRef ,{
@@ -65,7 +71,9 @@ const [currTurn,setCurrTurn] = useState(0)
     console.log(errorCode,errorMessage)
   });
 
-  return ()=> unsusbscribe()
+  return ()=> {
+    unsusbscribe()
+  }
   },[])
     
 
@@ -76,6 +84,17 @@ const [currTurn,setCurrTurn] = useState(0)
       </>
     )
   }else{
+async function handleTurn(){
+      const response = await fetch('/api/turn', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      const data = await response.json();
+      setCurrTurn(JSON.stringify(data))
+    }
+    console.log(currTurn)
     async function handleRoll(r:number){
  const response = await fetch('/api/roll', {
         method: 'POST',
@@ -89,8 +108,7 @@ const [currTurn,setCurrTurn] = useState(0)
       });
       const data = await response.json();
       console.log(JSON.stringify(data))
-
-}
+    }
     return(
       <main className="bg-sky-900 flex flex-wrap w-screen h-screen items-center justify-center">
       <div className="absolute top-3 left-3">
@@ -102,12 +120,17 @@ const [currTurn,setCurrTurn] = useState(0)
       <div className="absolute bottom-3 right-3">
          <div className="absolute w-10 flex-row justify-center items-center bottom-5 right-5">
             <button className="bg-amber-500" onClick={()=>{
+             // if(players[id] == currTurn){
                 let rndm = Math.floor(Math.random()*6) +1
                 setRoll(rndm);
                 console.log(roll)
                 setRollstat(true)
                 handleRoll(rndm)
-              }}>roll dice</button>
+                handleTurn()
+              // }else{return;}
+               }
+            }
+              >roll dice</button>
             <p>{roll}</p>
             <p>{rollstat?
             <>
