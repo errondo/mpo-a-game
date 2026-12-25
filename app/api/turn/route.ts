@@ -18,6 +18,7 @@ export async function GET(request: Request) {
                 Object.values(plyrsRef.val()).map((usr:any)=>{
                     idarray.push(usr.id)
                 })
+                updates["array/array"] = idarray
                 if(turns.val().turn<idarray.length-1){
                  updates["turn/turn"] = ServerValue.increment(1)
             }else{
@@ -26,7 +27,7 @@ export async function GET(request: Request) {
 
 
                  await adminRtdb.ref().update(updates,()=>console.log("updated turns"));
-                    return NextResponse.json(idarray[turns.val().turn]);
+                    return NextResponse.json(idarray);
 
     }catch (error){
             console.log(error)

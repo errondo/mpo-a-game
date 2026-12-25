@@ -14,6 +14,7 @@ import { adjectives, animals, uniqueNamesGenerator } from "unique-names-generato
 
 const auth = getAuth();
 let playerRef: DatabaseReference;
+let PlayerArray: DatabaseReference;
 let playerTurnRef: DatabaseReference;
 const allPlayerRef  = ref(db, "/players")
 const initTurns = ref(db,"/turn")
@@ -24,12 +25,37 @@ const [roll,setRoll] = useState(0)
 const [id,setId] = useState("")
 const [players,setPlayers] = useState<any>({})
 const [rollstat,setRollstat]=useState(false)
-const [currTurn,setCurrTurn] = useState<any>()
+const [currTurn,setCurrTurn] = useState<any>([])
+const [cTurn,setTurnInd] = useState(0)
     
+async function handleTurn(){
+      const response = await fetch('/api/turn', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      const data = await response.json();
+      return JSON.stringify(data)
+    }
+
   useEffect(()=>{
+    handleTurn()
+   
+
+    const getTurn = onValue(initTurns,(sh)=>{
+          setTurnInd(sh.val().turn)
+    })
     
     const unsusbscribe = onValue(allPlayerRef,(sh)=>{
           setPlayers(sh.val())
+          setCurrTurn(
+          Object.values(sh.val()).map((usr:any )=> (usr.id))
+          )
+    })
+    PlayerArray = ref(db,"array")
+    set(PlayerArray,{
+      array: []
     })
     playerTurnRef = ref(db,"turn")
     set(playerTurnRef,{
@@ -73,6 +99,7 @@ const [currTurn,setCurrTurn] = useState<any>()
 
   return ()=> {
     unsusbscribe()
+    getTurn()
   }
   },[])
     
@@ -84,17 +111,6 @@ const [currTurn,setCurrTurn] = useState<any>()
       </>
     )
   }else{
-async function handleTurn(){
-      const response = await fetch('/api/turn', {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-      const data = await response.json();
-      setCurrTurn(JSON.stringify(data))
-    }
-    console.log(currTurn)
     async function handleRoll(r:number){
  const response = await fetch('/api/roll', {
         method: 'POST',
@@ -120,14 +136,16 @@ async function handleTurn(){
       <div className="absolute bottom-3 right-3">
          <div className="absolute w-10 flex-row justify-center items-center bottom-5 right-5">
             <button className="bg-amber-500" onClick={()=>{
-             // if(players[id] == currTurn){
+              if(players[id].id == currTurn[cTurn]){
                 let rndm = Math.floor(Math.random()*6) +1
+                console.log(currTurn)
                 setRoll(rndm);
-                console.log(roll)
                 setRollstat(true)
                 handleRoll(rndm)
                 handleTurn()
-              // }else{return;}
+              }else{
+                console.log(players[id].id,currTurn[cTurn])
+              }
                }
             }
               >roll dice</button>
