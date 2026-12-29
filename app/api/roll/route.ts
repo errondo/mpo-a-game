@@ -13,18 +13,21 @@ export async function POST(request: Request) {
 
         if(!plyrsRef.exists()) return;
 
-        Object.values(plyrsRef.val()).map((usr:any)=>{
-            idarray.push(usr.id)
-        })
+       
         
         updates[`players/${playerID}/position`] = ServerValue.increment(nextMove)
 
         if(plyrsRef.val()[playerID]?.position + nextMove > 10){
-           // console.log(plyrsRef.val()[playerID].position)
             Object.values(plyrsRef.val()).forEach((ch:any)=>{
                 updates[`players/${ch.id}/position`] = 1
                 if(ch.id !== playerID){
+                    if(ch.health - (10-ch.position) > 0){
                      updates[`players/${ch.id}/health`] = ch.health - (10-ch.position)
+                    }else{
+
+                     updates[`players/${ch.id}/health`] = 0
+                    updates[`players/${ch.id}/eliminated`] = true
+                    }
                 }
             })
 

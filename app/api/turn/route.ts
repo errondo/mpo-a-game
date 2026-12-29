@@ -12,11 +12,13 @@ export async function GET(request: Request) {
         const plyrsRef:any = await playersRef.get();
         const idarray:any = [];
         
-                if(!plyrsRef.exists()) return;
+                if(!plyrsRef.exists()) return NextResponse.json("nothing here yet");
         
                     console.log(turns.val())
                 Object.values(plyrsRef.val()).map((usr:any)=>{
+                    if(!usr.eliminated){
                     idarray.push(usr.id)
+                    }
                 })
                 updates["array/array"] = idarray
                 if(turns.val().turn<idarray.length-1){
