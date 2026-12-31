@@ -7,11 +7,8 @@
 // });
 import { cert, getApps, initializeApp, ServiceAccount } from 'firebase-admin/app';
 import { getDatabase } from 'firebase-admin/database';
-const rawJson = process.env.SERVICE_ACCOUNT_JSON;
+const rawJson = process.env.SERVICE_ACCOUNT_JSON!;
 
-if (!rawJson) {
-  throw new Error("Missing SERVICE_ACCOUNT_JSON environment variable");
-}
 const serviceAccount = JSON.parse(rawJson) as ServiceAccount;
 if (!getApps().length) {
   initializeApp({
